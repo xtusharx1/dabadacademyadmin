@@ -2,6 +2,7 @@ import React from "react";
 import { MdOutlineCancel } from "react-icons/md";
 import { Button } from ".";
 import { useNavigate } from "react-router-dom";
+import { clearSession } from "../utils/session";
 
 const UserProfile = () => {
   const navigate = useNavigate();
@@ -13,10 +14,7 @@ const UserProfile = () => {
 
   // Logout function
   const handleLogout = () => {
-    // Clear the localStorage or sessionStorage
-    localStorage.removeItem('role');
-    localStorage.removeItem('name');
-    localStorage.removeItem('email');
+    clearSession();
 
     // Redirect to the login page
     navigate('/login');

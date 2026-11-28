@@ -8,6 +8,7 @@ import {
   FiBarChart, FiClipboard, FiClock, FiUserCheck, FiMap, FiGift,
   FiPieChart, FiDollarSign
 } from 'react-icons/fi';
+import { clearSession } from '../utils/session';
 
 const Sidebar = ({ role }) => {
   const [openCategories, setOpenCategories] = useState({ Dashboard: true });
@@ -46,10 +47,7 @@ const Sidebar = ({ role }) => {
 
   const performLogout = () => {
     console.log('Performing logout from sidebar');
-    localStorage.removeItem('role');
-    localStorage.removeItem('name');
-    localStorage.removeItem('email');
-    localStorage.removeItem('token');
+    clearSession();
     window.location.href = '/';
   };
 
@@ -145,8 +143,6 @@ const Sidebar = ({ role }) => {
       {
         category: 'Finance',
         links: [
-          { path: '/fee-dashboard', name: 'Fee Dashboard', icon: <FiPieChart className="text-xl" /> },
-          { path: '/fee-collections', name: 'Collections', icon: <FiDollarSign className="text-xl" /> },
           { path: '/fee-records', name: 'Fee Records', icon: <FiClipboard className="text-xl" /> },
           { path: '/fee-reminders', name: 'Fee Reminders', icon: <FiClock className="text-xl" /> },
         ],

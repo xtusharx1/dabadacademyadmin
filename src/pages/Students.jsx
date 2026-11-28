@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { Header } from "../components";
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { logoutAndReload } from '../utils/session';
 const Students = () => {
   // State management
   const [students, setStudents] = useState([]);
@@ -15,6 +16,7 @@ const Students = () => {
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
+  const [deleteNeedsRelogin, setDeleteNeedsRelogin] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -319,6 +321,7 @@ const Students = () => {
     setDeleteConfirmName('');
     setDeletePassword('');
     setDeleteError('');
+    setDeleteNeedsRelogin(false);
   };
 
   const closeDeleteModal = () => {
@@ -331,6 +334,7 @@ const Students = () => {
     if (!deletingStudent) return;
     setIsDeleting(true);
     setDeleteError('');
+    setDeleteNeedsRelogin(false);
     try {
       const res = await axios.delete(`${API_BASE_URL}/users/user/${deletingStudent.user_id}`, {
         data: {
@@ -344,7 +348,11 @@ const Students = () => {
         ? `${res.data.message}\n\n${res.data.warning}`
         : res.data?.message || 'Student deleted');
     } catch (err) {
-      setDeleteError(err.response?.data?.message || 'Could not delete student. Please try again.');
+      const data = err.response?.data;
+      if (data?.code === 'SESSION_INVALID' || (err.response?.status === 401 && data?.message === 'Admin credentials are required')) {
+        setDeleteNeedsRelogin(true);
+      }
+      setDeleteError(data?.message || 'Could not delete student. Please try again.');
     } finally {
       setIsDeleting(false);
     }
@@ -1091,6 +1099,15 @@ const handleEditSubmit = async (e) => {
             />
 
             {deleteError && <p className="text-red-600 text-sm mb-3">{deleteError}</p>}
+            {deleteNeedsRelogin && (
+              <button
+                type="button"
+                onClick={logoutAndReload}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mb-3"
+              >
+                Log out and log in again
+              </button>
+            )}
 
             <div className="flex justify-end gap-3">
               <button

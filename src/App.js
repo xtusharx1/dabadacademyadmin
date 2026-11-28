@@ -28,6 +28,7 @@ import Notice from './pages/Notice';
 import Birthdays from './pages/Birthdays';
 import ProfileView from './pages/StudentProfileView'; // Add this import
 import path from 'path-browserify';
+import { clearSession, isSessionStillValid } from './utils/session';
 
 const App = () => {
   const {
@@ -48,6 +49,19 @@ const App = () => {
       setIsLoggedIn(false);
     }
   }, [userRole]);
+
+  // Log out a browser that is still logged in as an account that has since
+  // been deactivated, deleted or moved to another role.
+  useEffect(() => {
+    let cancelled = false;
+    isSessionStillValid().then((ok) => {
+      if (!ok && !cancelled) {
+        clearSession();
+        setUserRole('');
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const roleRoutes = {
     admin: [
@@ -96,8 +110,6 @@ const App = () => {
       { path: '/student-performance', element: <StudentPerformance /> },
       { path: '/fee-records', element: <FeeRecords /> },
       { path: '/fee-reminders', element: <FeeReminders /> },
-      { path: '/fee-dashboard', element: <FeeDashboard /> },
-      { path: '/fee-collections', element: <FeeCollections /> },
       { path: '/notice', element: <Notice /> }, 
       { path: '/students', element: <Students /> },
       { path: '/view-attendance', element: <ViewAttendance /> },
@@ -109,9 +121,7 @@ const App = () => {
 
   // Logout function
   const handleLogout = () => {
-    localStorage.removeItem('role');
-    localStorage.removeItem('name');
-    localStorage.removeItem('email');
+    clearSession();
     setUserRole('');
     setIsLoggedIn(false);
   };
